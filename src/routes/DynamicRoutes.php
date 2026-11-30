@@ -9,6 +9,7 @@ use Illuminate\Routing\RouteCollection;
 use RoleRight\UserAccess\Models\RBACConfiguration;
 use RoleRight\UserAccess\Models\InterfaceAccess;
 use RoleRight\UserAccess\Models\UserRoleMapping;
+use RoleRight\UserAccess\Controllers\GuestRedirectController;
 use RoleRight\UserAccess\Controllers\MenuController;
 
 try{
@@ -50,6 +51,9 @@ try{
     $dataAdminQuery = $dbConn->table('module_action')
         ->select('module_action.*')
         ->where('module_action.status', 1);
+
+    $guestRoutes = $user_id ? [] : (clone $dataAdminQuery)
+        ->select('action', 'route_type', 'extra_options')->get();
 
     // Apply menuCondition (FIND_IN_SET for each interface access)
     if (!empty($access_forArr)) {
@@ -151,7 +155,7 @@ try{
     }
     $menu_migrated = $content['menu_migrated'] ?? 'no';
 
-    app()->booted(function () use ($urlArr, $menu_migrated) {
+    app()->booted(function () use ($urlArr, $menu_migrated, $guestRoutes) {
         // $menu_migrated =  'no';
         if ($menu_migrated == "yes") {
             $routes = Route::getRoutes()->getRoutes();   
@@ -202,6 +206,54 @@ try{
             app('router')->setRoutes($newCollection);
             $newCollection->refreshNameLookups();
             $newCollection->refreshActionLookups();
+        }
+
+        if (count($guestRoutes) === 0) {
+            return;
+        }
+
+        $registeredMethods = [];
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            foreach ($route->methods() as $method) {
+                $registeredMethods[$route->uri()][$method] = true;
+            }
+        }
+
+        foreach ($guestRoutes as $managedRoute) {
+            $options = json_decode($managedRoute->extra_options, true);
+            $prefix = trim($options['prefix'] ?? '', '/');
+            $uri = trim($managedRoute->action, '/');
+            if ($prefix !== '' && $uri !== $prefix && !str_starts_with($uri, $prefix.'/')) {
+                $uri = trim($prefix.'/'.$uri, '/');
+            }
+            if ($uri === '' || $uri === 'sso/callback') {
+                continue;
+            }
+
+            $methods = array_map('strtoupper', explode(',', $managedRoute->route_type));
+            if (in_array('GET', $methods, true)) {
+                $methods[] = 'HEAD';
+            }
+            $methods = array_intersect(
+                ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+                $methods
+            );
+            $methods = array_diff($methods, array_keys($registeredMethods[$uri] ?? []));
+            if ($methods === []) {
+                continue;
+            }
+
+            // This route only returns a redirect or a 404. Expired form tokens
+            // must not block the redirect before the session check can run.
+            Route::match($methods, $uri, GuestRedirectController::class)
+                ->middleware('web')
+                ->withoutMiddleware([
+                    \Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class,
+                    \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
+                ]);
+            foreach ($methods as $method) {
+                $registeredMethods[$uri][$method] = true;
+            }
         }
     });
 }catch(\Exception $e){

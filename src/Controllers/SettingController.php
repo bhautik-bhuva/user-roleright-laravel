@@ -62,7 +62,7 @@ class SettingController extends Controller
     }
     public function menumigrate(){
         $allroutes = collect(Route::getRoutes())->map(function ($route) {
-            $excludeAction = ["Closure"];
+            $excludeAction = ["Closure", GuestRedirectController::class.'@__invoke'];
             $excludePrefix = ["useraccess/"];
             $excludeModules = ["", "Profile","Register","Login","Password","Verification","Logout","Confirm Password"];
             $module_label  = "";

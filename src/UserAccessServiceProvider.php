@@ -34,7 +34,7 @@ class UserAccessServiceProvider extends ServiceProvider
                 $parts = explode('|', $decrypted);
                 $sessionId = end($parts);
                 $sessionRecord = DB::table('sessions')->where('id', $sessionId)->first();
-                if ($sessionRecord) {
+                if ($sessionRecord && $sessionRecord->last_activity >= now()->subMinutes(config('session.lifetime'))->timestamp) {
                     if (!empty($sessionRecord->user_id)) {
                         $user_id = $sessionRecord->user_id;
                         view()->share('admin_user_id', $user_id);
@@ -62,6 +62,7 @@ class UserAccessServiceProvider extends ServiceProvider
         // cannot shadow the package receiver or add a normal login requirement.
         $this->app->booted(function () {
             $this->loadRoutesFrom(__DIR__.'/routes/SsoRoutes.php');
+            $this->loadRoutesFrom(__DIR__.'/routes/GuestRoutes.php');
             Route::getRoutes()->refreshNameLookups();
             Route::getRoutes()->refreshActionLookups();
         });
