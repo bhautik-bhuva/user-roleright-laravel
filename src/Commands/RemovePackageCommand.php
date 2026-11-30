@@ -3,6 +3,7 @@
 namespace Techaxion\UserAccess\Commands;
 
 use Illuminate\Console\Command;
+use File;
 
 class RemovePackageCommand extends Command
 {
@@ -18,36 +19,24 @@ class RemovePackageCommand extends Command
     {
         $this->info('Running package removal...');
 
-        // Run migrations
-        $this->call('migrate:reset', ['--path' => 'vendor/techaxion/user-roleright-laravel/src/Database/Migrations', '--force' => true]);
-
-        if (file_exists(base_path('routes/UserAccessDynamicRoutes.php'))) {
-            $fileContent = file_get_contents(base_path('routes/web.php'));
-            $fileContent = str_replace(["// UserAccess Dynamic Routes\n","require __DIR__.'/UserAccessDynamicRoutes.php';\n"], "", $fileContent);
-            $handle = fopen(base_path('routes/web.php'), 'w');
-            if ($handle) {
-                fwrite($handle, $fileContent);
-                fclose($handle);
-                unlink(base_path('routes/UserAccessDynamicRoutes.php'));
-            } else {
-                $this->error('Could not open routes/web.php for writing.');
-            }
-        }
-        
+        // Remove config/useraccess.php file
         if (file_exists(base_path('config/useraccess.php'))) {
             unlink(base_path('config/useraccess.php'));
-            $this->info('Configuration file removed.');
-        } else {
-            $this->warn('Configuration file does not exist.');
         }
-
-        // Remove the package's assets
+        if (file_exists(base_path('vendor/techaxion/user-roleright-laravel/src/configuration.json'))) {
+            unlink(base_path('vendor/techaxion/user-roleright-laravel/src/configuration.json'));
+        }
+        // Reset migrations
+        $migrationPath = 'vendor/techaxion/user-roleright-laravel/src/Database/Migrations';
+        $this->call('migrate:reset', ['--path' => $migrationPath, '--force' => true]);
+ 
+        // Remove package's assets
         $assetsPath = public_path('assets/vendor/useraccess');
         if (\File::exists($assetsPath)) {
             \File::deleteDirectory($assetsPath, true);
-            // rmdir($assetsPath);
         }
 
+        // Remove useraccess remove and update script from composer.json
         $handle = fopen(base_path('composer.json'), 'r');
         $composerJson = json_decode(fread($handle, filesize('composer.json')), true);
         unset($composerJson['scripts']['remove-useraccess']);

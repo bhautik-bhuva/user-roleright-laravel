@@ -2,36 +2,46 @@
 
 namespace Techaxion\UserAccess\Controllers;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Validator;
-use Techaxion\UserAccess\Models\ModuleAction;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Techaxion\UserAccess\Models\UserRoleMapping;
-use Techaxion\UserAccess\Models\Roles;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
-use Techaxion\UserAccess\Models\RolesAction;
 use File;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+use Techaxion\UserAccess\Models\Roles;
+use Illuminate\Support\Facades\Validator;
+use Techaxion\UserAccess\Models\RolesAction;
+use Techaxion\UserAccess\Models\ModuleAction;
+use Techaxion\UserAccess\Models\RBACConfiguration;
+use Techaxion\UserAccess\Models\UserRoleMapping;
+use Techaxion\UserAccess\Services\PackageUpdate;
+
 class SettingController extends Controller
 {
     private $useraccessData;
 
-    public function __construct(){ 
-        $this->useraccessData = USERACCESS_CONTENT;
+    public function __construct(){
+        $content = $this->useraccessData = [];
+        $Configuration = RBACConfiguration::where('config_key', 'useraccess_config')->first();
+        if(isset($Configuration)){
+            $content = $Configuration->toArray();
+            $this->useraccessData = json_decode($content['config_value'], true);
+        }
     }
     public function menujson(){
+  
         // This function is used to get the menu json for the user access
-        $user_id = Auth::id();
+        $user_id = Auth::id() ?? 0;
         $userRoleMapping = new UserRoleMapping();
-        $role_id = $userRoleMapping->getUserRole($user_id);
-        if(!isset($role_id[0])){
-            return response()->json([]);
-        }else{
+        $role_id = $user_id ? $userRoleMapping->getUserRole($user_id) : [];
+        if (!isset($role_id[0])) {
+            $role_id = 0;
+            $menu_type = '1';
+        } else {
             $role_id = $role_id[0];
+            $menu_type = Roles::where('id', $role_id)->pluck('interface_access')->toArray();
+            $menu_type = implode(",", $menu_type);
         }
-        $menu_type = Roles::where('id', $role_id)->pluck('interface_access')->toArray();
-        $menu_type = implode(",",$menu_type );
         $menu_list = $this->menuSP("All",$menu_type, $role_id, $user_id, '1,0');
         return response()->json($menu_list);
     }
@@ -70,7 +80,8 @@ class SettingController extends Controller
                 $module_label = str_replace('-', ' ', $route->uri());
             }
             $module_label = ltrim(ucwords(str_replace('_', ' ', $module_label)));
-            if(!in_array($route->getActionName(), $excludeAction) 
+            if($route->getName() !== 'useraccess.sso.callback'
+                && !in_array($route->getActionName(), $excludeAction)
                 && !in_array($route->getPrefix(), $excludePrefix) 
                 && !in_array($module_label, $excludeModules)
                 ){
@@ -91,6 +102,8 @@ class SettingController extends Controller
         $insertModuleActions = [];
         $maxSequence = ModuleAction::max('menu_sequence') ?? 0;
         $menu_sequence_i = $maxSequence + 1;
+        $lastId = ModuleAction::max('id') ?? 0;
+
         $allroutes_grpby_module = [];
 
         foreach ($allroutes as $item) {
@@ -121,14 +134,15 @@ class SettingController extends Controller
                 }
                 $module_label = $route['module'];
                 if(!$existModuleActions){
-
+                    $lastId++;
                     $insertModuleActions[] = [
+                        'id' => $lastId,
                         'name' => $name,
                         'controller' => ltrim($controller, '\\'),
                         'method' => $method,
                         'action' => "/" . preg_replace('/^' . preg_quote($prefix, '/') . '\//', '', $route['uri']),
                         'route_type' => count($methods) > 0 ? strtolower(implode(",", $methods)) : '',
-                        'menu_type' => "1,2",
+                        'menu_type' => "1,2,3",
                         'menu_label' => ucwords(str_replace('admin', '', str_replace('index', '', str_replace('.', ' ', $route['name']))) ),
                         'menu_status' => $menu_status,
                         'menu_sequence' => $menu_sequence_i,
@@ -143,7 +157,7 @@ class SettingController extends Controller
                         'name' => $name,
                         'action' => "/" . preg_replace('/^' . preg_quote($prefix, '/') . '\//', '', $route['uri']),
                         'route_type' => count($methods) > 0 ? strtolower(implode(",", $methods)) : '',
-                        'menu_type' => "1,2",
+                        'menu_type' => "1,2,3",
                         'menu_label' => ucwords(str_replace('admin', '', str_replace('index', '', str_replace('.', ' ', $route['name']))) ),
                         'menu_status' => $menu_status,
                         'menu_sequence' => $menu_sequence_i,
@@ -153,7 +167,7 @@ class SettingController extends Controller
                         'extra_options' => json_encode($extra_option, true),
                         'status' => 1
                     ];
-                    ModuleAction::where('id',$existModuleActions->id)->update($updateData);
+                    // ModuleAction::where('id',$existModuleActions->id)->update($updateData);
                 }
             }
             $menu_sequence_i++;
@@ -167,9 +181,15 @@ class SettingController extends Controller
         $insertrolaactions = [];
         $content = $this->useraccessData;
         $layoutPath = $content['superadmin_userid'];
+        $user_id = Auth::id();
         $superadmin_userid = $content['superadmin_userid'];
         $userRoleMapping = new UserRoleMapping();
-        $role_id = $userRoleMapping->getUserRole($superadmin_userid)[0];
+        
+        if($userRoleMapping->getUserRole($superadmin_userid)){
+            $role_id = $userRoleMapping->getUserRole($superadmin_userid)[0];
+        }else{
+            return redirect('/useraccess/setting')->with('error', 'User have not permission.');
+        }
 
         foreach ($allActions as $actionId) {
             $existUserRoleMapping = RolesAction::where('action_id', $actionId)->where('role_id',$role_id)->first();
@@ -182,28 +202,30 @@ class SettingController extends Controller
         }
         if(count($insertrolaactions) > 0 ){
             RolesAction::insert($insertrolaactions);
-        } 
+        }
+
+        $content = $this->useraccessData;
+        $content['menu_migrated'] = 'yes';
+        $useraccess_content = json_encode($content);
         
-        $pluginPath = dirname(__DIR__, 1). '/configuration.json';  
-        $useraccess_content = file_get_contents($pluginPath);
-        $useraccess_content = json_decode($useraccess_content, true);
-        $useraccess_content['menu_migrated'] = 'yes';
-        $useraccess_content = json_encode($useraccess_content);
-        File::put($pluginPath, $useraccess_content);
-        
+        RBACConfiguration::where('config_key', 'useraccess_config')->update([
+            'config_value' => $useraccess_content,
+            'user_visibility' => 0
+        ]);
         return redirect('/useraccess/setting')->with('success', 'Menu migrated successfully.');
     }
     public function useraccessmenujson(){
-        $user_id = Auth::id();
+        $user_id = Auth::id() ?? 0;
         $userRoleMapping = new UserRoleMapping();
-        $role_id = $userRoleMapping->getUserRole($user_id);
-        if(!isset($role_id[0])){
-            return json_encode([]);
-        }else{
+        $role_id = $user_id ? $userRoleMapping->getUserRole($user_id) : [];
+        if (!isset($role_id[0])) {
+            $role_id = 0;
+            $menu_type = '1';
+        } else {
             $role_id = $role_id[0];
+            $menu_type = Roles::where('id', $role_id)->pluck('interface_access')->toArray();
+            $menu_type = implode(",", $menu_type);
         }
-        $menu_type = Roles::where('id', $role_id)->pluck('interface_access')->toArray();
-        $menu_type = implode(",",$menu_type );
 
         $menu_list = $this->menuSP("All",$menu_type, $role_id, $user_id, "1");
         foreach ($menu_list as $parentKey => &$parentArray) {
@@ -219,21 +241,28 @@ class SettingController extends Controller
         unset($parentArray); // Break reference
         return json_encode($menu_list);
     }
-    public function useraccessindex(){
-        $content =  USERACCESS_CONTENT;
+    public function useraccessindex(PackageUpdate $packageUpdates){
+        $content = $this->useraccessData;
         $frontendView = $content['frontend'] == 'tailwind' ? 'useraccess::tailwind.index' : 'useraccess::bootstrap.index';
-        return view($frontendView, compact('content'));
+       
+        $packageUpdate = $packageUpdates->available();
+
+        return view($frontendView, compact('content', 'packageUpdate'));
     }
     public function updatesetting(Request $request){
         $inputData = [
             'user_table' => $request->user_table,
             'layout_path' => $request->layout_path,
-            'yield_container' => $request->yield_container
+            'yield_container' => $request->yield_container,
+            'frontend' => $request->frontend,
+            'menu_migrated' => $request->menu_migrated
         ];
         $validator = Validator::make( $inputData, [
             'user_table' => 'required',
             'layout_path' => 'required',
-            'yield_container' => 'required'
+            'yield_container' => 'required',
+            'frontend' => 'required|in:bootstrap,tailwind',
+            'menu_migrated' => 'required|in:yes,no'
         ]);
         if ($validator->fails()) {
             return redirect('/useraccess/setting')
@@ -241,22 +270,33 @@ class SettingController extends Controller
                 ->withInput();
         }else{
             $content = $this->useraccessData;
-            $userId = $content['superadmin_userid'];
-            $menu_migrated = $content['menu_migrated'];
-            $frontend = $content['frontend'];
-           
-            $configContent = json_encode([ 
-                "layout_path" => base_path("$request->layout_path"),
-                "layout_file" => str_replace(".blade.php","",basename("$request->layout_path")),
-                "yield_container" => "$request->yield_container",
-                "user_table" => "$request->user_table",
-                "superadmin_userid" => "$userId",
-                "menu_migrated" => "$menu_migrated",
-                "frontend" => "$frontend"
-            ]); 
-            $pluginPath = dirname(__DIR__, 1). '/configuration.json';  
-            File::put($pluginPath, $configContent);
-            return redirect('/useraccess/setting')->with('success', 'Configuration saved to configuration.json');
+          
+            $userId = $content['superadmin_userid'] ?? '0';
+            $menu_migrated = $request->menu_migrated ?? $content['menu_migrated'] ?? 'no';
+            $frontend = $request->frontend ?? $content['frontend'] ?? 'bootstrap';
+        
+            $layoutPath = str_replace(DIRECTORY_SEPARATOR, "/", $request->layout_path);
+            $layoutPath = explode("/",$layoutPath);        
+            $layoutPath = join(DIRECTORY_SEPARATOR, $layoutPath);
+            $configArray = [ 
+                "layout_path" => $layoutPath,
+                "layout_file" => str_replace(".blade.php","",basename($layoutPath)),
+                "yield_container" => $request->yield_container,
+                "user_table" => $request->user_table,
+                "superadmin_userid" => $userId,
+                "menu_migrated" => $menu_migrated,
+                "frontend" => $frontend
+            ];
+            $configContent = json_encode($configArray);
+
+            RBACConfiguration::where('config_key', 'useraccess_config')->update([
+                'config_value' => $configContent,
+                'user_visibility' => 0
+            ]);
+
+            $this->useraccessData = $configArray;
+            
+            return redirect('/useraccess/setting')->with('success', 'Configuration saved successfully');
         }
         return view('useraccess::index');
     }

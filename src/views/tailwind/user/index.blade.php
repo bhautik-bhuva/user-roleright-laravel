@@ -20,9 +20,14 @@
 <div class="container mx-auto px-4 py-6">
     <div class="flex justify-between items-center mb-6">
         <h4 class="text-xl font-bold text-gray-900 dark:text-gray-100">User and Right Management</h4>
-        @if (Route::has('useraccess.user.create') && Route::has('useraccess.user.store'))
-            <a href="{{ route('useraccess.user.create') }}" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-sm font-medium transition">Create User</a>
-        @endif
+        <div class="flex items-center space-x-2">
+            @if(Route::has('useraccess.setting'))
+                <a href="{{ route('useraccess.setting') }}" class="px-3 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-md text-sm font-medium transition flex items-center"><i class="fa fa-cog mr-1"></i> Settings</a>
+            @endif
+            @if (Route::has('useraccess.user.create') && Route::has('useraccess.user.store'))
+                <a href="{{ route('useraccess.user.create') }}" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-sm font-medium transition">Create User</a>
+            @endif
+        </div>
     </div>
     
     @if(session('success'))
@@ -53,7 +58,7 @@
                                     <a href="<?= route("useraccess.user.edit", $user['id']) ?>" class="p-1.5 bg-yellow-500 hover:bg-yellow-600 text-white rounded transition text-xs flex items-center justify-center w-8 h-8"><i class="fa fa-pencil"></i></a>
                                 @endif
                                 @if (Route::has('useraccess.user.delete'))
-                                    <form action="{{ route('useraccess.user.delete', $user['id']) }}" method="POST" style="display:inline" onsubmit="return confirm('Are you sure you want to delete this user?');">
+                                    <form action="{{ route('useraccess.user.delete', $user['id']) }}" method="POST" style="display:inline" class="delete-confirm-form">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="p-1.5 bg-red-600 hover:bg-red-700 text-white rounded transition text-xs flex items-center justify-center w-8 h-8"><i class="fa fa-trash"></i></button>
                                     </form>
@@ -72,6 +77,7 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.datatables.net/2.3.8/js/dataTables.js"></script>
 <script src="https://cdn.datatables.net/2.3.8/js/dataTables.tailwindcss.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
     $(document).ready(function() {
@@ -85,6 +91,24 @@
                 lengthMenu: "_MENU_ Rows per page"
             },
             lengthMenu: [[5, 10, 20, 50], [5, 10, 20, 50]],
+        });
+
+        $(document).on('submit', '.delete-confirm-form', function(e) {
+            e.preventDefault();
+            var form = this;
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
         });
     });
 </script>

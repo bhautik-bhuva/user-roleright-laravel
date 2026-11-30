@@ -13,7 +13,8 @@ class InterfaceAccess extends Model
 
     protected $fillable = [
         'name',
-        'access_type'
+        'access_type',
+        'middleware'
     ];
     public function getAccessForid($name) {
         return self::where("name",$name)->pluck('id')->toArray();

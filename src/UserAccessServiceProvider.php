@@ -1,77 +1,117 @@
 <?php
 
 namespace Techaxion\UserAccess;
-use Techaxion\UserAccess\Controllers;
-use Illuminate\Support\ServiceProvider;
-use Techaxion\UserAccess\Commands\InitPackageConfigCommand;
-use Techaxion\UserAccess\Commands\InstallPackageCommand;
-use Techaxion\UserAccess\Commands\RemovePackageCommand;
-use Illuminate\Support\Facades\Artisan;
-use Techaxion\UserAccess\Commands\UpdatePackageCommand;
-
-use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\Request;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Str;
+use Techaxion\UserAccess\Controllers;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Request;
+use Illuminate\Support\Facades\Session;
+
+use Illuminate\Support\Facades\Route;
+
+use Illuminate\Support\ServiceProvider;
+use Techaxion\UserAccess\Models\RBACConfiguration;
+use Techaxion\UserAccess\Commands\RemovePackageCommand;
+use Techaxion\UserAccess\Commands\UpdatePackageCommand;
+use Techaxion\UserAccess\Commands\InstallPackageCommand;
+use Techaxion\UserAccess\Commands\InitPackageConfigCommand;
 
 class UserAccessServiceProvider extends ServiceProvider
 {
     public function boot()
-    {
+    { 
 
         // This runs on every request
         $sessionname = config('session.cookie');
-
         $rawCookie = Request::cookie($sessionname);
+        $user_id = null;
+        $interface_type = config('useraccess.interface_type');
         if ($rawCookie) {
-            $decrypted = Crypt::decrypt($rawCookie, false);
-            $session = explode('|', $decrypted)[1];
-            $session = DB::table('sessions')->select('user_id')->where('id', $session)->first();
-            session::put('admin_user_id' , $session->user_id);
-            view()->share('admin_user_id', $session->user_id);
+            try {
+                $decrypted = Crypt::decrypt($rawCookie, false);
+                $parts = explode('|', $decrypted);
+                $sessionId = end($parts);
+                $sessionRecord = DB::table('sessions')->where('id', $sessionId)->first();
+                if ($sessionRecord) {
+                    if (!empty($sessionRecord->user_id)) {
+                        $user_id = $sessionRecord->user_id;
+                        view()->share('admin_user_id', $user_id);
+                    }
+                    if (!empty($sessionRecord->payload)) {
+                        $payload =  json_decode(base64_decode($sessionRecord->payload));
+                        if (is_object($payload)) {
+                            if (!empty($payload->interface_type)) {
+                             $interface_type = $payload->interface_type; 
+                            }
+                        }
+                    }
+                }
+            } catch (\Exception $e) {
+                // Ignore invalid or expired cookie
+            }
+        }
+        
+        // Set the user_id in config for DynamicRoutes.php
+        config(['useraccess.current_user_id' => $user_id]);
+        config(['useraccess.interface_type' => $interface_type]);
+        // Automatically load and wrap your package routes AFTER fetching user_id
+        Route::middleware('web')->group(__DIR__.'/routes/DynamicRoutes.php');
+        // Register after project routes and menu filtering so legacy callbacks
+        // cannot shadow the package receiver or add a normal login requirement.
+        $this->app->booted(function () {
+            $this->loadRoutesFrom(__DIR__.'/routes/SsoRoutes.php');
+            Route::getRoutes()->refreshNameLookups();
+            Route::getRoutes()->refreshActionLookups();
+        });
+
+        // Load configuration from database if table exists
+        try {
+            $layoutRelativePath = 'resources/views/layouts/app.blade.php';
+            if (\Illuminate\Support\Facades\Schema::hasTable('rbac_configuration')) {
+                $configuration = RBACConfiguration::where('config_key', 'useraccess_config')->where('status', 1)->first();
+               
+                if ($configuration && !empty($configuration->config_value)) {
+                    $content = json_decode($configuration->config_value, true);
+                    if (!empty($content['layout_path'])) {
+                        $layoutRelativePath = ltrim($content['layout_path'], '\\/');
+                    }
+                    $frontend = $content['frontend'] ?? 'bootstrap';
+                }
+            }
+            $layoutPath = base_path(ltrim($layoutRelativePath, '\\/'));
+            $layoutFile = basename($layoutPath, '.blade.php');
+           
+            if (file_exists(dirname($layoutPath))) {
+                $this->loadViewsFrom(dirname($layoutPath), 'laravelMain');
+            }
+            view()->share('layout_file', $layoutFile);
+        } catch (\Throwable $e) {
+            // Avoid breaking console commands if database is not reachable yet
         }
     }
 
     public function register()
     {
         // Load migrations directly from the package (no need to publish)
-        $this->loadMigrationsFrom(__DIR__.'/database/migrations');
-
-        // $this->publishes([
-        //     __DIR__.'/routes/DynamicRoutes.php' => base_path('routes/UserAccessDynamicRoutes.php'),
-        // ], 'useraccess-routes');
+        $this->loadMigrationsFrom(__DIR__.'/Database/Migrations');
 
         // Load assets
         $this->publishes([
             __DIR__.'/assets/hierarchical' => public_path('assets/vendor/useraccess/hierarchical'),
         ], 'useraccess-assets');
 
-        // $this->publishes([
-        //     __DIR__.'/resources/errors/403.blade.php' => base_path('resources/views/errors/403.blade.php'),
-        // ], 'useraccess-assets');
-        
-        $pluginPath = dirname(__FILE__). '\configuration.json';
-        if(file_exists($pluginPath)){
-            $content = file_get_contents($pluginPath);
-            $content = json_decode($content, true);
-            $layoutPath = $content['layout_path'];
-            $frontend = $content['frontend'];
-            $layoutFile = basename($layoutPath, '.blade.php');
-            $this->loadViewsFrom(dirname($layoutPath), 'laravelMain');
-            view()->share('layout_file', $layoutFile);
-        
-            // Define constant to access useraccess config anywhere (controllers, models, etc.)
-            if (!defined('USERACCESS_CONTENT')) {
-                define('USERACCESS_CONTENT', $content);
-            }
-        }
         // Load views from the package
         $this->loadViewsFrom(__DIR__.'/views', 'useraccess');
 
-        // Register any application services if needed
-        // For example, you can bind interfaces to implementations here
-        $this->commands([ InitPackageConfigCommand::class, InstallPackageCommand::class, RemovePackageCommand::class, UpdatePackageCommand::class ]);
+        // Register commands
+        $this->commands([
+            InitPackageConfigCommand::class,
+            InstallPackageCommand::class,
+            RemovePackageCommand::class,
+            UpdatePackageCommand::class,
+            \Techaxion\UserAccess\Commands\InstallSsoCommand::class
+        ]);
     }
-
 }

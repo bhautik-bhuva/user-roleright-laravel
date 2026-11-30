@@ -129,18 +129,6 @@
                         @enderror
                     </div>
 
-                    <div>
-                        <label for="menu_sequence" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Menu Label Sequence</label>
-                        <input type="number" name="menu_sequence" id="menu_sequence" list="menu_sequence_list" class="w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 @error('menu_sequence') border-red-500 @enderror"  placeholder="Menu Label Sequence" value="{{ old('menu_sequence', $moduleAction->menu_sequence) }}">
-                        <datalist id="menu_sequence_list">
-                            <?php foreach($data['menuOrder'] as $key => $val){ ?>
-                                <option value="<?= $val['menu_sequence'] ?>"><?= $val['module_label']?></option>
-                            <?php } ?>
-                        </datalist>
-                        @error('menu_sequence')
-                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
 
                     <div>
                         <label for="menu_order" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Sub-menu Order</label>
@@ -162,6 +150,22 @@
                         <label for="module_label" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Module Label</label>
                         <input type="text" name="module_label" id="module_label" class="w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 @error('module_label') border-red-500 @enderror"  placeholder="Module Label" value="{{ old('module_label', $moduleAction->module_label) }}">
                         @error('module_label')
+                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label for="menu_sequence" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Module Sequence</label>
+                        <input type="number" name="menu_sequence" id="menu_sequence" min="1" step="1" list="menu_sequence_list" class="w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 @error('menu_sequence') border-red-500 @enderror"  placeholder="Module Sequence" value="{{ old('menu_sequence', $moduleAction->menu_sequence) }}">
+                        <datalist id="menu_sequence_list">
+                            <?php foreach($data['menuOrder'] as $key => $val){ ?>
+                                <option value="{{ $val['menu_sequence'] }}">{{ $val['module_label'] }}</option>
+                            <?php } ?>
+                        </datalist>
+                            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Moves all menus with this Module Label to this position and renumbers the other modules automatically.</p>
+                        @if (Route::has('useraccess.menu.sequence'))
+                            <a href="{{ route('useraccess.menu.sequence') }}" class="inline-block mb-2 text-sm font-medium text-indigo-600 dark:text-indigo-400 underline">Reorder All Modules</a>
+                        @endif
+                        @error('menu_sequence')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                         @enderror
                     </div>
@@ -242,35 +246,36 @@
         var classname = $('#controller option:selected').val();
         console.log(classname);
         getMethod(classname);
-        $('#controller').change(function(){
-            var controller = $(this).val();
-            $.ajax({
-                url: "<?php echo route('useraccess.menu.methodNames'); ?>",
-                type: "GET",
-                data: { "controller": controller },
-                dataType: "JSON",
-                success: function (response) {
-                    $("#method").empty();
-                    var option = '';
-                    console.log(response );
-                    $.each(response,function(k,v){
-                        var method = Object.keys(v);
-                        var argus = '()';
-                        var actionArgu = '';
-                        if (v[method]['num'] > 0) {
-                            for (var i = 0; i < v[method]['num']; i++) {
-                                console.log(v[method]['argus'] );
-                                actionArgu += '/{'+v[method]['argus'][i]+'}';
+        @if (Route::has('useraccess.menu.methodNames'))
+            $('#controller').change(function(){
+                var controller = $(this).val();
+                $.ajax({
+                    url: "<?php echo route('useraccess.menu.methodNames'); ?>",
+                    type: "GET",
+                    data: { "controller": controller },
+                    dataType: "JSON",
+                    success: function (response) {
+                        $("#method").empty();
+                        var option = '';
+                        console.log(response );
+                        $.each(response,function(k,v){
+                            var method = Object.keys(v);
+                            var argus = '()';
+                            var actionArgu = '';
+                            if (v[method]['num'] > 0) {
+                                for (var i = 0; i < v[method]['num']; i++) {
+                                    console.log(v[method]['argus'] );
+                                    actionArgu += '/{'+v[method]['argus'][i]+'}';
+                                }
+                                argus = "("+v[method]['argus'].join(",")+")";
                             }
-                            argus = "("+v[method]['argus'].join(",")+")";
-                        }
-                        option += `<option value="${method}" data-function="${method+actionArgu}">${method}${argus}</option>`;
-                    })
-                    $("#method").append(option);
-                }
-            });
-        })
-
+                            option += `<option value="${method}" data-function="${method+actionArgu}">${method}${argus}</option>`;
+                        })
+                        $("#method").append(option);
+                    }
+                });
+            })
+        @endif
         $("#method").change(function(){
             var actionname = "/"+$("#method option:selected").data('function').replaceAll("$","")
             $("#action").val(actionname);

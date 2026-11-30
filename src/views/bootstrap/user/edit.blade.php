@@ -86,8 +86,9 @@
             </div>
         </div>
         <div class="d-flex justify-content-between align-items-center my-3">
-            <h4 class="mb-0">Assign Permissions</h5>
+            <h4 class="mb-0">Assign Permissions</h4>
         </div>
+        @include('useraccess::roles.permission-filters', ['tailwind' => false])
         <div class="card mb-30" >
             <div class="card-body" id="roleAccesstree" style="height:600px; overflow-y: scroll;">
                 <div class="row-fluid" id="accrss_tree">
@@ -106,8 +107,11 @@
                                     <label class="hierarchy-label"> &nbsp; {{ $vv['menu_label'] }}
                                         {{ ($vv['menu_status'] == 1)?'(Admin Menu)':'' }}
                                         @php $extra_options_imvalue = json_decode($vv["extra_options"],1);
-                                        $prefix_imvalue =  $extra_options_imvalue["prefix"] ? '/'.$extra_options_imvalue["prefix"] : ""; @endphp
+                                        $prefix_imvalue =  ($extra_options_imvalue["prefix"] ?? "") ? '/'.$extra_options_imvalue["prefix"] : ""; @endphp
                                         <span class='text-primary'> | URL => {{ $prefix_imvalue.$vv['action'] }}</span>
+                                        @if (!empty($extra_options_imvalue['route_name']))
+                                            <span> | Route <span class="permission-route-name">{{ $extra_options_imvalue['route_name'] }}</span></span>
+                                        @endif
                                     </label>
                                 </div>
                                 @endforeach

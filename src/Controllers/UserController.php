@@ -2,20 +2,27 @@
 
 namespace Techaxion\UserAccess\Controllers;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Hash;
 use Techaxion\UserAccess\Models\Roles;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Hash;
-use Techaxion\UserAccess\Models\ModuleAction;
 use Techaxion\UserAccess\Models\RightAction;
+use Techaxion\UserAccess\Models\ModuleAction;
+use Techaxion\UserAccess\Models\RBACConfiguration;
 use Techaxion\UserAccess\Models\UserRoleMapping;
+
 class UserController extends Controller
 {   
     private $useraccessData;
     public function __construct(){
-        $this->useraccessData = USERACCESS_CONTENT;
+        $content = $this->useraccessData = [];
+        $Configuration = RBACConfiguration::where('config_key', 'useraccess_config')->first();
+        if(isset($Configuration)){
+            $content = $Configuration->toArray();
+            $this->useraccessData = json_decode($content['config_value'], true);
+        }
     }
     public function list(Request $request)
     {

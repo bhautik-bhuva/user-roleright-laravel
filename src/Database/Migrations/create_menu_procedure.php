@@ -51,18 +51,29 @@ return new class extends Migration
                 );
                 
                 SET @menu_list = REPLACE(menu_status, ',', ''',''');
+
+                IF (role_id = 0 OR user_id = 0) THEN
+
+                    SET @openCondition = ' (COALESCE(JSON_UNQUOTE(JSON_EXTRACT(extra_options, ''$.filters'')), '''') = '''' OR extra_options LIKE ''%\"filters\":\"\"%'')';
+                    SET @permissionCondition = @openCondition;
+                ELSE
+                    SET @openCondition = '( extra_options LIKE ''%\"filters\":\"\"%'' OR extra_options LIKE ''%\"filters\":\"auth\"%'')';
+                    SET @permissionCondition = CONCAT(
+                        '(id IN (',
+                            'SELECT action_id FROM role_action WHERE role_id = ', role_id, ' ',
+                            'UNION ',
+                            'SELECT action_id FROM right_action WHERE user_id = ', user_id, ' AND role_id = ', role_id,
+                        ') OR ', @openCondition, ')'
+                    );
+                END IF;
+
                 IF (access_type = 'All') THEN
                     SET @sql = CONCAT(
                         'SELECT * FROM module_action ',
                         'WHERE (', menuCondition, ')',
                         'AND status = \"1\" ',
                         'AND menu_status IN (''', @menu_list, ''') ',
-                        'AND id IN (',
-                            'SELECT action_id FROM role_action WHERE role_id = ', role_id, ' ',
-                            'UNION ',
-                            'SELECT action_id FROM right_action WHERE user_id = ', user_id, ' ',
-                            'AND role_id = ', role_id,
-                        ') ',
+                        'AND ', @permissionCondition, ' ',
                         'ORDER BY menu_sequence'
                     );
                 ELSE
@@ -71,12 +82,7 @@ return new class extends Migration
                         'WHERE (', menuCondition, ')',
                         'AND status = \"1\" ',
                         'AND menu_status IN (''', @menu_list, ''') ',
-                        'AND id IN (',
-                            'SELECT action_id FROM role_action WHERE role_id = ', role_id, ' ',
-                            'UNION ',
-                            'SELECT action_id FROM right_action WHERE user_id = ', user_id, ' ',
-                            'AND role_id = ', role_id,
-                        ') ',
+                        'AND ', @permissionCondition, ' ',
                         'ORDER BY menu_sequence'
                     );
                 END IF;

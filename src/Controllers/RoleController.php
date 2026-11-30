@@ -2,19 +2,25 @@
 
 namespace Techaxion\UserAccess\Controllers;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
+use App\Http\Controllers\Controller;
 use Techaxion\UserAccess\Models\Roles;
-use Techaxion\UserAccess\Models\ModuleAction;
-use Techaxion\UserAccess\Models\InterfaceAccess;
+use Illuminate\Support\Facades\Validator;
 use Techaxion\UserAccess\Models\RolesAction;
+use Techaxion\UserAccess\Models\ModuleAction;
+use Techaxion\UserAccess\Models\RBACConfiguration;
+use Techaxion\UserAccess\Models\InterfaceAccess;
 
 class RoleController extends Controller{
     private $useraccessData;
     public function __construct(){
-       $this->useraccessData = USERACCESS_CONTENT;
+        $content = $this->useraccessData = [];
+        $Configuration = RBACConfiguration::where('config_key', 'useraccess_config')->first();
+        if(isset($Configuration)){
+            $content = $Configuration->toArray();
+            $this->useraccessData = json_decode($content['config_value'], true);
+        }
     }
     public function list(){
         $rolesList = Roles::get();
@@ -155,5 +161,13 @@ class RoleController extends Controller{
             }
             return redirect('/useraccess/role/edit/'.$role->id)->with('success', 'Role updated successfully.');
         }
+    }
+    public function delete(Roles $role){
+        $rolesAction = new RolesAction();
+        $rolesAction->deleteRoleActions($role->id);
+        
+        $role->delete();
+        
+        return redirect('/useraccess/role/list')->with('success', 'Role deleted successfully.');
     }
 }

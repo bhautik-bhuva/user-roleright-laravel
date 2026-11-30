@@ -16,7 +16,7 @@ class ModuleAction extends Model
     protected $table = 'module_action';
     protected $primaryKey = 'id';
     public $timestamps = false;
-    protected $fillable = [ 'name', 'controller', 'method', 'action', 'route_type', 'menu_type', 'menu_label', 'menu_status', 'menu_sequence', 'menu_order', 'menu_icon', 'module_label', 'status', 'created_date','extra_options'];
+    protected $fillable = [ 'name', 'controller', 'method', 'action', 'route_type', 'menu_type', 'menu_label', 'menu_status', 'menu_sequence', 'menu_order', 'menu_icon', 'module_label', 'status','extra_options','created_at','updated_at'];
     public function getAllActions(){
 
         $user = Auth::user();

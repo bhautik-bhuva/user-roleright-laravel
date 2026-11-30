@@ -10,9 +10,14 @@
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">Role Management</h4>
-        @if (Route::has('useraccess.role.create') && Route::has('useraccess.role.store'))
-            <a href="{{ route('useraccess.role.create') }}" class="btn btn-sm btn-primary">Create Role</a>
-        @endif
+        <div>
+            @if(Route::has('useraccess.setting'))
+                <a href="{{ route('useraccess.setting') }}" class="btn btn-sm btn-secondary me-2"><i class="fa fa-cog"></i> Settings</a>
+            @endif
+            @if (Route::has('useraccess.role.create') && Route::has('useraccess.role.store'))
+                <a href="{{ route('useraccess.role.create') }}" class="btn btn-sm btn-primary">Create Role</a>
+            @endif
+        </div>
     </div>
     <!-- create.blade.php -->
     @if(session('success'))
@@ -40,6 +45,12 @@
                         @if (Route::has('useraccess.role.edit') && Route::has('useraccess.role.update'))
                             <a href="<?= route("useraccess.role.edit", $role['id']) ?>" class="editBtn mx-1 btn btn-warning btn-sm px-2"><i class="fa fa-pencil"></i></a>
                         @endif
+                        @if (Route::has('useraccess.role.delete'))
+                            <form action="{{ route('useraccess.role.delete', $role['id']) }}" method="POST" style="display:inline" class="delete-confirm-form">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="editBtn mx-1 btn btn-danger btn-sm px-2"><i class="fa fa-trash"></i></button>
+                            </form>
+                        @endif
                     </td>
                 </tr>
             <?php } ?>
@@ -52,6 +63,7 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     $(document).ready(function() {
         $('#rolesTable ').DataTable( {
@@ -64,6 +76,24 @@
                 lengthMenu: "_MENU_ Rows per page"
             },
             lengthMenu: [[5, 10, 20, 50], [5, 10, 20, 50]],
+        });
+
+        $(document).on('submit', '.delete-confirm-form', function(e) {
+            e.preventDefault();
+            var form = this;
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
         });
     });
 </script>

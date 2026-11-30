@@ -87,6 +87,7 @@
             <div class="d-flex justify-content-between align-items-center my-3">
                 <h4 class="mb-0">Assign Permissions</h5>
             </div>
+            @include('useraccess::roles.permission-filters', ['tailwind' => false])
             <div class="card mb-30" style="height:600px; overflow-y: scroll;">
                 <div class="card-body" id="roleAccesstree"></div>
             </div>
@@ -189,9 +190,13 @@
                                 } catch (e) {
                                     extra_options_imvalue = {};
                                 }
-                                let prefix_imvalue = extra_options_imvalue.prefix ? `/${extra_options_imvalue.prefix}` : '';
+                                let prefix_imvalue = extra_options_imvalue?.prefix ? `/${extra_options_imvalue.prefix}` : '';
 
                                 action_html += `<span class='text-primary'> | URL => ${prefix_imvalue}${action.action}</span>`;
+                                if (extra_options_imvalue?.route_name) {
+                                    const routeName = $('<span>').addClass('permission-route-name').text(extra_options_imvalue.route_name);
+                                    action_html += `<span> | Route ${routeName.prop('outerHTML')}</span>`;
+                                }
                             action_html += `</label>`;
                             action_html += `</div>`;
                         });

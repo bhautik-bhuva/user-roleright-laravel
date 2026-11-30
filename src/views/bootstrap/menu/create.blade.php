@@ -141,20 +141,6 @@
                             @enderror
                         </div>
                         <div class="form-group col-lg-4 col-md-4">
-                            <label for="menu_sequence" class="text-black">Menu Label Sequence</label>
-                            <input type="number" name="menu_sequence" id="menu_sequence" list="menu_sequence_list" class="form-control @error('menu_sequence') is-invalid @enderror"  placeholder="Menu Label Sequence" value="{{ old('menu_sequence') }}">
-                            <datalist id="menu_sequence_list">
-                                <?php foreach($data['menuOrder'] as $key => $val){ ?>
-                                    <option value="<?= $val['menu_sequence'] ?>"><?= $val['module_label']?></option>
-                                <?php } ?>
-                            </datalist>
-                            @error('menu_sequence')
-                                <span class="invalid-feedback" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-                        <div class="form-group col-lg-4 col-md-4">
                             <label for="menu_order" class="text-black">Sub-menu Order</label>
                             <input type="number" name="menu_order" id="menu_order" class="form-control @error('menu_order') is-invalid @enderror"  placeholder="Sub-menu Order" value="{{ old('menu_order') }}">
                             @error('menu_order')
@@ -174,8 +160,7 @@
                             @enderror
                         </div>
                         <div class="form-group col-lg-4 col-md-4">
-                            <label for="module_label" class="text-black">Module Label</label>
-                            <input type="text" name="module_label" id="module_label" class="form-control @error('module_label') is-invalid @enderror"  placeholder="Module Label" value="{{ old('module_label') }}">
+                            @include('useraccess::menu.module-label-picker', ['tailwind' => false])
                             @error('module_label')
                                 <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>

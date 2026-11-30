@@ -21,3 +21,15 @@
         @endforeach
     </div>
 </div>
+<div class="row mt-3">
+    <div class="form-group col-lg-4 col-md-4">
+        <label for="middleware" class="text-black">Middleware</label>
+        <input type="text" name="middleware" id="middleware" class="form-control @error('middleware') is-invalid @enderror" placeholder="e.g. branch, auth, verified" value="{{ old('middleware', $accessFor->middleware ?? '') }}" >
+        <small class="form-text text-muted">Comma-separated middleware names to apply to all routes under this access type.</small>
+        @error('middleware')
+            <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+            </span>
+        @enderror
+    </div>
+</div>

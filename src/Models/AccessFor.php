@@ -1,6 +1,6 @@
 <?php
 
-namespace Techaxion\UserAccess\Models;
+namespace RoleRight\UserAccess\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

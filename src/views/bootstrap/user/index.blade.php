@@ -10,9 +10,14 @@
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">User and Right Management</h4>
-        @if (Route::has('useraccess.user.create') && Route::has('useraccess.user.store'))
-            <a href="{{ route('useraccess.user.create') }}" class="btn btn-sm btn-primary">Create User</a>
-        @endif
+        <div>
+            @if(Route::has('useraccess.setting'))
+                <a href="{{ route('useraccess.setting') }}" class="btn btn-sm btn-secondary me-2"><i class="fa fa-cog"></i> Settings</a>
+            @endif
+            @if (Route::has('useraccess.user.create') && Route::has('useraccess.user.store'))
+                <a href="{{ route('useraccess.user.create') }}" class="btn btn-sm btn-primary">Create User</a>
+            @endif
+        </div>
     </div>
     <!-- create.blade.php -->
     @if(session('success'))
@@ -40,7 +45,7 @@
                             <a href="<?= route("useraccess.user.edit", $user['id']) ?>" class="editBtn px-2 btn btn-warning btn-sm me-1"><i class="fa fa-pencil"></i></a>
                         @endif
                         @if (Route::has('useraccess.user.delete'))
-                            <form action="{{ route('useraccess.user.delete', $user['id']) }}" method="POST" style="display:inline">
+                            <form action="{{ route('useraccess.user.delete', $user['id']) }}" method="POST" style="display:inline" class="delete-confirm-form">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="editBtn px-2 btn btn-danger btn-sm me-1"><i class="fa fa-trash"></i></button>
                                 <!-- <a href="<?= route("useraccess.user.delete", $user['id']) ?>" class="editBtn mx-1 btn btn-danger btn-sm"><i class="fa fa-trash"></i></a> -->
@@ -58,6 +63,28 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    $(document).ready(function() {
+        $(document).on('submit', '.delete-confirm-form', function(e) {
+            e.preventDefault();
+            var form = this;
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+</script>
 <script>
     $(document).ready(function() {
         $('#usersTable ').DataTable( {

@@ -1,21 +1,27 @@
 <?php
 namespace Techaxion\UserAccess\Controllers;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
-use Techaxion\UserAccess\Models\InterfaceAccess;
-use Techaxion\UserAccess\Models\ModuleAction;
+use App\Http\Controllers\Controller;
 use Techaxion\UserAccess\Models\Roles;
+use Illuminate\Support\Facades\Validator;
+use Techaxion\UserAccess\Models\ModuleAction;
+use Techaxion\UserAccess\Models\RBACConfiguration;
+use Techaxion\UserAccess\Models\InterfaceAccess;
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 
 class InterfaceAccessController extends Controller
 {
     private array $useraccessData;
-    private const ACCESS_TYPES = ['backend', 'frontend'];
+    private const ACCESS_TYPES = ['backend', 'frontend','api'];
 
     public function __construct(){
-        $this->useraccessData = USERACCESS_CONTENT;
+        $content = $this->useraccessData = [];
+        $Configuration = RBACConfiguration::where('config_key', 'useraccess_config')->first();
+        if(isset($Configuration)){
+            $content = $Configuration->toArray();
+            $this->useraccessData = json_decode($content['config_value'], true);
+        }
     }
     public function list(){
         return view($this->view('index'), ['accessForItems' => InterfaceAccess::orderBy('id')->get()]);
@@ -61,14 +67,19 @@ class InterfaceAccessController extends Controller
     private function validatedData(Request $request, ?InterfaceAccess $accessFor = null): array | ValidatorContract
     {
         $validator = Validator::make($request->all(), [
-            'name'       => ['required', 'string', 'max:50', 'unique:interface_access,name' . ($accessFor ? ',' . $accessFor->id : '')],
-            'access_type' => ['nullable', 'array'], 'access_type.*' => ['in:backend,frontend']
+            'name'        => ['required', 'string', 'max:50', 'unique:interface_access,name' . ($accessFor ? ',' . $accessFor->id : '')],
+            'access_type' => ['nullable', 'array'], 'access_type.*' => ['in:backend,frontend,api'],
+            'middleware'  => ['nullable', 'string', 'max:255']
         ]);
         if ($validator->fails()) {
             return $validator;
         }
 
-        return ['name' => $request->input('name'), 'access_type' => implode(',', $request->input('access_type', []))];
+        return [
+            'name'        => $request->input('name'),
+            'access_type' => implode(',', $request->input('access_type', [])),
+            'middleware'  => $request->input('middleware') ? trim($request->input('middleware')) : null
+        ];
     }
 
     private function view(string $name): string

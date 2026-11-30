@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="tests/bootstrap.php" colors="true" cacheDirectory="/tmp/useraccess-phpunit-cache">
+    <testsuites>
+        <testsuite name="UserAccess SSO"><directory>tests</directory></testsuite>
+    </testsuites>
+    <php>
+        <env name="APP_ENV" value="testing" force="true"/>
+        <env name="DB_CONNECTION" value="useraccess_test" force="true"/>
+    </php>
+</phpunit>

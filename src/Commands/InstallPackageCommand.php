@@ -33,6 +33,7 @@ class InstallPackageCommand extends Command
         if (file_exists($composerPath)) {
             if(!in_array("update-useraccess", $composerJson['scripts'])){
                 $composerJson['scripts']['update-useraccess'] = [
+                    "composer update techaxion/user-roleright-laravel",
                     "@php artisan useraccess:update"
                 ];
                 file_put_contents($composerPath, json_encode($composerJson, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
@@ -47,29 +48,18 @@ class InstallPackageCommand extends Command
             return;
         }
         $this->info('🔧 Running UserAccess package installation...');
-
-        $this->call('vendor:publish', ['--tag' => "useraccess-routes"]);
-
+ 
         // Run migrations
-        $this->call('migrate', ['--path' => 'vendor/techaxion/user-roleright-laravel/src/Database/Migrations', '--force' => true]);
+        $migrationPath = 'vendor/techaxion/user-roleright-laravel/src/Database/Migrations';
+        $this->call('migrate', ['--path' => $migrationPath, '--force' => true]);
         $this->info('✅ Database Migration Done.');
 
-        include_once dirname(__DIR__,1).'/Database/Seeders/ModuleActionDataSeeder.php';
-        $this->call('db:seed', ['--class' => 'Techaxion\\UserAccess\\Database\\Seeders\\ModuleActionDataSeeder', '--force' => true]);
+        // Run seeders
+        $this->call('db:seed', ['--class' => 'Techaxion\\UserAccess\\Database\\Seeders\\DatabaseSeeder', '--force' => true]);
         $this->info('✅ Data Seeding Done.');
 
-        // Other tasks (e.g., seeding, publishing configs)
+        // Publish configs
         $this->call('vendor:publish', ['--provider' => "Techaxion\\UserAccess\\UserAccessServiceProvider"]);
-
-        // Add route to web.php
-        $webPath = base_path('routes/web.php');
-        if (File::exists($webPath) && strpos(File::get($webPath), 'UserAccessDynamicRoutes.php') === false) {
-            // File::append($webPath, "\n// UserAccess Dynamic Routes\nrequire __DIR__.'/UserAccessDynamicRoutes.php';\n");
-            File::append($webPath, "\n// UserAccess Dynamic Routes\nrequire base_path('vendor/techaxion/user-roleright-laravel/src/routes/DynamicRoutes.php');\n");
-            $this->info('✅ Route added to routes/web.php');
-        } else {
-            $this->warn('⚠️ routes/web.php already contains the dynamic route or could not be modified.');
-        }
 
         // Publish assets
         $this->call('vendor:publish', ['--tag' => 'useraccess-assets']);

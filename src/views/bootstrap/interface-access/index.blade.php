@@ -9,9 +9,14 @@
     <div class="container-fluid">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h4 class="mb-0">Access Type Management</h4>
-            @if (Route::has('useraccess.interface-access.create') && Route::has('useraccess.interface-access.store'))
-                <a href="{{ route('useraccess.interface-access.create') }}" class="btn btn-sm btn-primary">Create Access Type</a>
-            @endif
+            <div>
+                @if(Route::has('useraccess.setting'))
+                    <a href="{{ route('useraccess.setting') }}" class="btn btn-sm btn-secondary me-2"><i class="fa fa-cog"></i> Settings</a>
+                @endif
+                @if (Route::has('useraccess.interface-access.create') && Route::has('useraccess.interface-access.store'))
+                    <a href="{{ route('useraccess.interface-access.create') }}" class="btn btn-sm btn-primary">Create Access Type</a>
+                @endif
+            </div>
         </div>
         <!-- create.blade.php -->
         @if(session('success'))
@@ -35,9 +40,8 @@
                         <td>{{ $accessFor->access_type ?: '-' }}</td>
                         <td><a href="{{ route('useraccess.interface-access.edit', $accessFor) }}"
                                 class="px-2 btn btn-warning btn-sm me-1"><i class="fa fa-pencil"></i></a>
-                            <form class="d-inline" method="POST"
-                                action="{{ route('useraccess.interface-access.delete', $accessFor) }}"
-                                onsubmit="return confirm('Delete this access type?');">@csrf @method('DELETE')<button
+                            <form class="d-inline delete-confirm-form" method="POST"
+                                action="{{ route('useraccess.interface-access.delete', $accessFor) }}">@csrf @method('DELETE')<button
                                     class="delectBtn px-2 btn btn-danger btn-sm"><i class="fa fa-trash"></i></button></form>
                         </td>
                     </tr>
@@ -50,4 +54,26 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    $(document).ready(function() {
+        $(document).on('submit', '.delete-confirm-form', function(e) {
+            e.preventDefault();
+            var form = this;
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You won't be able to revert this!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+</script>
 @endpush

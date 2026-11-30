@@ -73,6 +73,7 @@
             <div class="flex justify-between items-center my-4">
                 <h4 class="text-lg font-bold text-gray-900 dark:text-gray-100">Assign Permissions</h4>
             </div>
+            @include('useraccess::roles.permission-filters', ['tailwind' => true])
 
             <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm p-6 overflow-y-auto relative" id="roleAccesstree" style="height:600px;">
                 <div class="row-fluid" id="accrss_tree">
@@ -94,6 +95,9 @@
                                                     @php $extra_options_imvalue = json_decode($vv["extra_options"],1);
                                                     $prefix_imvalue =  ($extra_options_imvalue["prefix"] ?? "") ? '/'.$extra_options_imvalue["prefix"] : ""; @endphp
                                                     <span class='text-indigo-600 dark:text-indigo-400'> | URL => {{ $prefix_imvalue.$vv['action'] }}</span>
+                                                    @if (!empty($extra_options_imvalue['route_name']))
+                                                        <span> | Route <span class="permission-route-name">{{ $extra_options_imvalue['route_name'] }}</span></span>
+                                                    @endif
                                                 </label>
                                             </div>
                                         @endforeach
