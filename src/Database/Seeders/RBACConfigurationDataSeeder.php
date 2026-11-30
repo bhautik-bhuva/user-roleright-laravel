@@ -1,10 +1,10 @@
 <?php
 
-namespace Techaxion\UserAccess\Database\Seeders;
+namespace RoleRight\UserAccess\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Techaxion\UserAccess\Models\RBACConfiguration;
+use RoleRight\UserAccess\Models\RBACConfiguration;
 
 class RBACConfigurationDataSeeder extends Seeder
 {

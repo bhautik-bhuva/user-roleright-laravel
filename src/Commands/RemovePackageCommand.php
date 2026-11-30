@@ -1,6 +1,6 @@
 <?php
 
-namespace Techaxion\UserAccess\Commands;
+namespace RoleRight\UserAccess\Commands;
 
 use Illuminate\Console\Command;
 use File;
@@ -23,11 +23,11 @@ class RemovePackageCommand extends Command
         if (file_exists(base_path('config/useraccess.php'))) {
             unlink(base_path('config/useraccess.php'));
         }
-        if (file_exists(base_path('vendor/techaxion/user-roleright-laravel/src/configuration.json'))) {
-            unlink(base_path('vendor/techaxion/user-roleright-laravel/src/configuration.json'));
+        if (file_exists(base_path('vendor/destroking/user-roleright/src/configuration.json'))) {
+            unlink(base_path('vendor/destroking/user-roleright/src/configuration.json'));
         }
         // Reset migrations
-        $migrationPath = 'vendor/techaxion/user-roleright-laravel/src/Database/Migrations';
+        $migrationPath = 'vendor/destroking/user-roleright/src/Database/Migrations';
         $this->call('migrate:reset', ['--path' => $migrationPath, '--force' => true]);
  
         // Remove package's assets

@@ -1,16 +1,16 @@
 {
-  "name": "techaxion/user-roleright-laravel",
+  "name": "destroking/user-roleright",
   "description": "User Role and Right Management With Route",
-  "version": "v1.0.83",
+  "version": "v1.0.84",
   "license": "MIT",
   "autoload": {
     "psr-4": {
-      "Techaxion\\UserAccess\\": "src/"
+      "RoleRight\\UserAccess\\": "src/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "Techaxion\\UserAccess\\Tests\\": "tests/"
+      "RoleRight\\UserAccess\\Tests\\": "tests/"
     }
   },
   "scripts": {
@@ -19,18 +19,18 @@
   "extra": {
     "laravel": {
       "providers": [
-        "Techaxion\\UserAccess\\UserAccessServiceProvider"
+        "RoleRight\\UserAccess\\UserAccessServiceProvider"
       ]
     }
   },
   "authors": [
     {
       "name": "Bhargav Bhuva",
-      "email": "bhargav.bhuva@techaxion.com"
+      "email": "destroking95@gmail.com"
     }
   ],
   "support": {
-    "email": "bhargav.bhuva@techaxion.com",
+    "email": "destroking95@gmail.com",
     "source": "https://github.com/bhautik-bhuva/user-roleright-laravel"
   },
   "require": {

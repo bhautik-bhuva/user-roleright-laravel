@@ -1,12 +1,12 @@
 <?php
 
-namespace Techaxion\UserAccess\Models;
+namespace RoleRight\UserAccess\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Techaxion\UserAccess\Models\InterfaceAccess;
-use Techaxion\UserAccess\Models\RolesAction;
+use RoleRight\UserAccess\Models\InterfaceAccess;
+use RoleRight\UserAccess\Models\RolesAction;
 class Roles extends Model
 {
     use HasFactory;

@@ -2,7 +2,7 @@
 @section('title', 'Edit User')
 @push('styles')
     <style>
-            {!! file_get_contents(base_path() . '/vendor/techaxion/user-roleright-laravel/src/assets/hierarchical/hierarchical-tailwind.css') !!}
+            {!! file_get_contents(base_path() . '/vendor/destroking/user-roleright/src/assets/hierarchical/hierarchical-tailwind.css') !!}
     </style>
     <style>
         .hierarchy-checkboxes label {
@@ -117,7 +117,7 @@
 @push('scripts')
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script>
-    {!! file_get_contents(dirname(__DIR__,3).'/vendor/techaxion/user-roleright-laravel/src/assets/hierarchical/hierarchical-checkboxes.js') !!}
+    {!! file_get_contents(dirname(__DIR__,3).'/vendor/destroking/user-roleright/src/assets/hierarchical/hierarchical-checkboxes.js') !!}
 </script>
 <script>
     $(document).ready(function() {

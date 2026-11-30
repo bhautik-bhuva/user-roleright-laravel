@@ -1,14 +1,14 @@
 <?php
 
-namespace Techaxion\UserAccess\Models;
+namespace RoleRight\UserAccess\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Techaxion\UserAccess\Models\InterfaceAccess;
+use RoleRight\UserAccess\Models\InterfaceAccess;
 use Illuminate\Support\Facades\Auth;
-use Techaxion\UserAccess\Models\Roles;
-use Techaxion\UserAccess\Models\UserRoleMapping;
+use RoleRight\UserAccess\Models\Roles;
+use RoleRight\UserAccess\Models\UserRoleMapping;
 class ModuleAction extends Model
 {
     use HasFactory;

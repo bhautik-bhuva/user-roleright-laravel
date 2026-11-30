@@ -1,6 +1,6 @@
 <?php
 
-namespace Techaxion\UserAccess\Controllers;
+namespace RoleRight\UserAccess\Controllers;
 
 use File;
 use Illuminate\Http\Request;
@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use Techaxion\UserAccess\Models\Roles;
+use RoleRight\UserAccess\Models\Roles;
 use Illuminate\Support\Facades\Validator;
-use Techaxion\UserAccess\Models\RolesAction;
-use Techaxion\UserAccess\Models\ModuleAction;
-use Techaxion\UserAccess\Models\RBACConfiguration;
-use Techaxion\UserAccess\Models\UserRoleMapping;
-use Techaxion\UserAccess\Services\PackageUpdate;
+use RoleRight\UserAccess\Models\RolesAction;
+use RoleRight\UserAccess\Models\ModuleAction;
+use RoleRight\UserAccess\Models\RBACConfiguration;
+use RoleRight\UserAccess\Models\UserRoleMapping;
+use RoleRight\UserAccess\Services\PackageUpdate;
 
 class SettingController extends Controller
 {

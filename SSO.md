@@ -153,7 +153,7 @@ key is displayed only by the explicitly requested CLI generation command.
 From a consuming Laravel checkout with PHPUnit available:
 
 ```sh
-vendor/bin/phpunit -c vendor/techaxion/user-roleright-laravel/phpunit.xml
+vendor/bin/phpunit -c vendor/destroking/user-roleright/phpunit.xml
 php artisan route:list --path=sso
 ```
 

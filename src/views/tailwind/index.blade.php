@@ -253,14 +253,14 @@
         <ul class="divide-y divide-gray-200 dark:divide-gray-700 text-sm text-gray-600 dark:text-gray-400">
             <li class="py-3">
                 <strong class="text-gray-950 dark:text-gray-200">To install package :</strong><br>
-                <code class="bg-gray-100 dark:bg-gray-700 px-1 py-0.5 rounded text-indigo-600 dark:text-indigo-400">- composer require techaxion/user-roleright-laravel</code><br>
+                <code class="bg-gray-100 dark:bg-gray-700 px-1 py-0.5 rounded text-indigo-600 dark:text-indigo-400">- composer require destroking/user-roleright</code><br>
                 <code class="bg-gray-100 dark:bg-gray-700 px-1 py-0.5 rounded text-indigo-600 dark:text-indigo-400">- php artisan useraccess:init-config</code>
             </li>
             <li class="py-3">
                 <strong class="text-gray-950 dark:text-gray-200">To update package :</strong><br>
                 <div class="flex items-center justify-between w-full mt-1">
                     <div>
-                        <code class="bg-gray-100 dark:bg-gray-700 px-1 py-0.5 rounded text-indigo-600 dark:text-indigo-400">- composer update techaxion/user-roleright-laravel</code><br>
+                        <code class="bg-gray-100 dark:bg-gray-700 px-1 py-0.5 rounded text-indigo-600 dark:text-indigo-400">- composer update destroking/user-roleright</code><br>
                         <code class="bg-gray-100 dark:bg-gray-700 px-1 py-0.5 rounded text-indigo-600 dark:text-indigo-400">- php artisan useraccess:update</code>
                     </div>
                     <div class="text-center px-4 font-bold text-gray-700 dark:text-gray-300">
@@ -276,7 +276,7 @@
                 <div class="flex items-center justify-between w-full mt-1">
                     <div>
                         <code class="bg-gray-100 dark:bg-gray-700 px-1 py-0.5 rounded text-indigo-600 dark:text-indigo-400">- php artisan useraccess:remove</code><br>
-                        <code class="bg-gray-100 dark:bg-gray-700 px-1 py-0.5 rounded text-indigo-600 dark:text-indigo-400">- composer remove techaxion/user-roleright-laravel</code>
+                        <code class="bg-gray-100 dark:bg-gray-700 px-1 py-0.5 rounded text-indigo-600 dark:text-indigo-400">- composer remove destroking/user-roleright</code>
                     </div>
                     <div class="text-center px-4 font-bold text-gray-700 dark:text-gray-300">
                         OR
@@ -294,10 +294,10 @@
     <label for="html_content" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">HTML Content</label>
     <textarea class="language-php w-full rounded-md border-gray-300 dark:border-gray-700 dark:bg-gray-900" name="html_content" rows="30" id="html_content">
         @php 
-            echo '@if (is_dir(base_path("vendor/techaxion")))' . PHP_EOL;
-                echo '@if (class_exists(\Techaxion\UserAccess\Controllers\SettingController::class))'. PHP_EOL;
+            echo '@if (is_dir(base_path("vendor/destroking")))' . PHP_EOL;
+                echo '@if (class_exists(\RoleRight\UserAccess\Controllers\SettingController::class))'. PHP_EOL;
                 echo '@ php
-                    $menujson = new Techaxion\UserAccess\Controllers\SettingController();
+                    $menujson = new RoleRight\UserAccess\Controllers\SettingController();
                     $menu_list = json_decode($menujson->useraccessmenujson(), true);
                     @ endphp';
 

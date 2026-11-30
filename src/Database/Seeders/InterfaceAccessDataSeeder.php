@@ -1,6 +1,6 @@
 <?php
 
-namespace Techaxion\UserAccess\Database\Seeders;
+namespace RoleRight\UserAccess\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;

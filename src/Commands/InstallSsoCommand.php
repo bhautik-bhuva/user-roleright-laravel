@@ -1,10 +1,10 @@
 <?php
 
-namespace Techaxion\UserAccess\Commands;
+namespace RoleRight\UserAccess\Commands;
 
 use Illuminate\Console\Command;
-use Techaxion\UserAccess\Services\SetupDefaults;
-use Techaxion\UserAccess\Services\SsoSettings;
+use RoleRight\UserAccess\Services\SetupDefaults;
+use RoleRight\UserAccess\Services\SsoSettings;
 use Throwable;
 
 class InstallSsoCommand extends Command

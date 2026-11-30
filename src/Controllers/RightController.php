@@ -1,6 +1,6 @@
 <?php
 
-namespace Techaxion\UserAccess\Controllers;
+namespace RoleRight\UserAccess\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;

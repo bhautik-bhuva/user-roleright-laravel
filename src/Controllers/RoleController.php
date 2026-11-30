@@ -1,16 +1,16 @@
 <?php
 
-namespace Techaxion\UserAccess\Controllers;
+namespace RoleRight\UserAccess\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use Techaxion\UserAccess\Models\Roles;
+use RoleRight\UserAccess\Models\Roles;
 use Illuminate\Support\Facades\Validator;
-use Techaxion\UserAccess\Models\RolesAction;
-use Techaxion\UserAccess\Models\ModuleAction;
-use Techaxion\UserAccess\Models\RBACConfiguration;
-use Techaxion\UserAccess\Models\InterfaceAccess;
+use RoleRight\UserAccess\Models\RolesAction;
+use RoleRight\UserAccess\Models\ModuleAction;
+use RoleRight\UserAccess\Models\RBACConfiguration;
+use RoleRight\UserAccess\Models\InterfaceAccess;
 
 class RoleController extends Controller{
     private $useraccessData;

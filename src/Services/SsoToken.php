@@ -1,6 +1,6 @@
 <?php
 
-namespace Techaxion\UserAccess\Services;
+namespace RoleRight\UserAccess\Services;
 
 /** Dedicated SSO wire format; never use either application's APP_KEY. */
 class SsoToken

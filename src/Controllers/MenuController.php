@@ -1,15 +1,15 @@
 <?php
 
-namespace Techaxion\UserAccess\Controllers;
+namespace RoleRight\UserAccess\Controllers;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Validator;
-use Techaxion\UserAccess\Models\ModuleAction;
+use RoleRight\UserAccess\Models\ModuleAction;
  
-use Techaxion\UserAccess\Models\RBACConfiguration;
-use Techaxion\UserAccess\Models\InterfaceAccess;
-use Techaxion\UserAccess\Services\MenuSequence;
+use RoleRight\UserAccess\Models\RBACConfiguration;
+use RoleRight\UserAccess\Models\InterfaceAccess;
+use RoleRight\UserAccess\Services\MenuSequence;
 
 class MenuController extends Controller{
     private $useraccessData;
@@ -23,7 +23,7 @@ class MenuController extends Controller{
     }
     public function list(){
         $menus = ModuleAction::all()->filter(function ($item) {
-            return !Str::contains($item->controller, 'Techaxion\\UserAccess') ;
+            return !Str::contains($item->controller, 'RoleRight\\UserAccess') ;
         })->map(function ($menu) {
             $accessIds = explode(',', $menu->menu_type);
             $menu->access_types = InterfaceAccess::whereIn('id', $accessIds)->pluck('name')->toArray();
@@ -293,16 +293,16 @@ class MenuController extends Controller{
             }
         }
 
-        // Add custom packages from vendor/techaxion (excluding user-roleright-laravel)
-        $techaxionDir = base_path('vendor/techaxion');
-        if (is_dir($techaxionDir)) {
-            $packages = scandir($techaxionDir);
+        // Add custom packages from vendor/destroking (excluding user-roleright)
+        $packageVendorDir = base_path('vendor/destroking');
+        if (is_dir($packageVendorDir)) {
+            $packages = scandir($packageVendorDir);
             foreach ($packages as $pkg) {
-                if ($pkg === '.' || $pkg === '..' || $pkg === 'user-roleright-laravel') {
+                if ($pkg === '.' || $pkg === '..' || $pkg === 'user-roleright') {
                     continue;
                 }
 
-                $controllerDir = $techaxionDir . DIRECTORY_SEPARATOR . $pkg . DIRECTORY_SEPARATOR . 'src' . DIRECTORY_SEPARATOR . 'Controllers';
+                $controllerDir = $packageVendorDir . DIRECTORY_SEPARATOR . $pkg . DIRECTORY_SEPARATOR . 'src' . DIRECTORY_SEPARATOR . 'Controllers';
                 if (is_dir($controllerDir)) {
                     $files = \Illuminate\Support\Facades\File::allFiles($controllerDir);
                     foreach ($files as $file) {

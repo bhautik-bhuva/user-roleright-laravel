@@ -1,4 +1,4 @@
-# user-roleright-laravel
+# user-roleright
 
 User Role and Right Management With Route for Laravel applications.
 
@@ -24,7 +24,7 @@ for database-stored settings, dedicated key generation, testing and deployment.
 "repositories": [
     {
         "type": "vcs",
-        "url": "https://gitlab.techaxion.com/composer-plugins/laravel/role-right-management.git"
+        "url": "https://github.com/bhautik-bhuva/user-roleright-laravel.git"
     }
 ]
 ```
@@ -32,8 +32,14 @@ for database-stored settings, dedicated key generation, testing and deployment.
 2. Require the package via Composer:
 
 ```bash
-composer require techaxion/user-roleright-laravel
+composer require destroking/user-roleright
 ```
+
+For an existing installation, update the package name and repository in the host
+application's `composer.json` and run `composer update`. Update PHP imports,
+provider registrations, and copied Blade snippets to use `RoleRight\UserAccess`.
+Clear Laravel's cached views and configuration, then run
+`php artisan useraccess:update`. The removal command rolls back package migrations.
 
 3. Initialize the package configuration:
 
@@ -87,7 +93,7 @@ run the package upgrade command to create missing tables (including
 `rbac_configuration`) and import the legacy configuration:
 
 ```bash
-composer update techaxion/user-roleright-laravel
+composer update destroking/user-roleright
 php artisan useraccess:update
 ```
 
@@ -216,7 +222,7 @@ in place during testing and remove them only after live acceptance.
 Run the package's isolated tests from a consuming Laravel project:
 
 ```bash
-vendor/bin/phpunit -c vendor/techaxion/user-roleright-laravel/phpunit.xml
+vendor/bin/phpunit -c vendor/destroking/user-roleright/phpunit.xml
 php artisan route:list --path=sso
 ```
 

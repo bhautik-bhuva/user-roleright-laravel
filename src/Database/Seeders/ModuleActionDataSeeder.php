@@ -1,6 +1,6 @@
 <?php
 
-namespace Techaxion\UserAccess\Database\Seeders;
+namespace RoleRight\UserAccess\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +14,7 @@ class ModuleActionDataSeeder extends Seeder
      */
     public function run()
     {
-        $controller = 'Techaxion\UserAccess\Controllers\\';
+        $controller = 'RoleRight\UserAccess\Controllers\\';
         // Roles
         $this->seedActions([
             ['name' => 'Role List', 'controller' => $controller.'RoleController', 'method' => 'list', 'action' => '/role/list', 'route_type' => 'get', 'menu_type' => '1,2,3', 'menu_label' => 'Role List', 'menu_status' => '1', 'menu_sequence' => 1, 'menu_order' => 0, 'menu_icon' => 'fas fa-lock me-2', 'module_label' => 'Role Management', 'status' => 1, 'extra_options' => '{"filters":"auth","route_name":"useraccess.role.list", "prefix":"useraccess"}'],

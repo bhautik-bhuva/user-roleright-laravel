@@ -1,13 +1,13 @@
 <?php
 
-namespace Techaxion\UserAccess\Services;
+namespace RoleRight\UserAccess\Services;
 
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use RuntimeException;
-use Techaxion\UserAccess\Models\RBACConfiguration;
+use RoleRight\UserAccess\Models\RBACConfiguration;
 
 class SsoSettings
 {

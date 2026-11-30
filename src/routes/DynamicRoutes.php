@@ -1,15 +1,15 @@
 <?php
 
-namespace Techaxion\UserAccess\Routes;
+namespace RoleRight\UserAccess\Routes;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
-use Techaxion\UserAccess\Models\Roles;
+use RoleRight\UserAccess\Models\Roles;
 use Illuminate\Routing\RouteCollection;
-use Techaxion\UserAccess\Models\RBACConfiguration;
-use Techaxion\UserAccess\Models\InterfaceAccess;
-use Techaxion\UserAccess\Models\UserRoleMapping;
-use Techaxion\UserAccess\Controllers\MenuController;
+use RoleRight\UserAccess\Models\RBACConfiguration;
+use RoleRight\UserAccess\Models\InterfaceAccess;
+use RoleRight\UserAccess\Models\UserRoleMapping;
+use RoleRight\UserAccess\Controllers\MenuController;
 
 try{
 

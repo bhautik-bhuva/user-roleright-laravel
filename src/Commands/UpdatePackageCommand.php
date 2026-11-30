@@ -1,11 +1,11 @@
 <?php
 
-namespace Techaxion\UserAccess\Commands;
+namespace RoleRight\UserAccess\Commands;
 
 use File;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
-use Techaxion\UserAccess\Models\RBACConfiguration;
+use RoleRight\UserAccess\Models\RBACConfiguration;
 
 class UpdatePackageCommand extends Command
 {
@@ -26,7 +26,7 @@ class UpdatePackageCommand extends Command
             unlink(base_path('config/useraccess.php'));
         }
         // Run standard migrations
-        $migrationPath = 'vendor/techaxion/user-roleright-laravel/src/Database/Migrations';
+        $migrationPath = 'vendor/destroking/user-roleright/src/Database/Migrations';
         $this->call('migrate', ['--path' => $migrationPath, '--force' => true]);
 
         // Check if any package table was deleted manually while staying in the 'migrations' table
@@ -42,11 +42,11 @@ class UpdatePackageCommand extends Command
         $this->info('✅ Database Migration Done.');
 
         // Run seeders
-        $this->call('db:seed', ['--class' => 'Techaxion\\UserAccess\\Database\\Seeders\\DatabaseSeeder', '--force' => true]);
+        $this->call('db:seed', ['--class' => 'RoleRight\\UserAccess\\Database\\Seeders\\DatabaseSeeder', '--force' => true]);
         $this->info('✅ Data Seeding Done.');
 
         // Publish configs
-        $this->call('vendor:publish', ['--provider' => "Techaxion\\UserAccess\\UserAccessServiceProvider"]);
+        $this->call('vendor:publish', ['--provider' => "RoleRight\\UserAccess\\UserAccessServiceProvider"]);
 
         // Publish assets         
         $this->call('vendor:publish', ['--tag' => 'useraccess-assets']);
@@ -54,7 +54,7 @@ class UpdatePackageCommand extends Command
 
         $exist_useraccess_config = RBACConfiguration::where('config_key', 'useraccess_config')->first();
         $pluginPath = dirname(__DIR__, 1) . '/configuration.json';
-        $vendorPluginPath = base_path('vendor/techaxion/user-roleright-laravel/src/configuration.json');
+        $vendorPluginPath = base_path('vendor/destroking/user-roleright/src/configuration.json');
 
         if (file_exists($pluginPath) || file_exists($vendorPluginPath)) {
             $jsonFilePath = file_exists($pluginPath) ? $pluginPath : $vendorPluginPath;

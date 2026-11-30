@@ -1,6 +1,6 @@
 <?php
 
-namespace Techaxion\UserAccess\Commands;
+namespace RoleRight\UserAccess\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
@@ -24,7 +24,7 @@ class InstallPackageCommand extends Command
         if(!in_array("remove-useraccess", $composerJson['scripts'])){
             $composerJson['scripts']['remove-useraccess'] = [
                 "@php artisan useraccess:remove",
-                "composer remove techaxion/user-roleright-laravel"
+                "composer remove destroking/user-roleright"
             ];
             file_put_contents($composerPath, json_encode($composerJson, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
             $this->info('✅ Added remove-useraccess script to composer.json');
@@ -33,7 +33,7 @@ class InstallPackageCommand extends Command
         if (file_exists($composerPath)) {
             if(!in_array("update-useraccess", $composerJson['scripts'])){
                 $composerJson['scripts']['update-useraccess'] = [
-                    "composer update techaxion/user-roleright-laravel",
+                    "composer update destroking/user-roleright",
                     "@php artisan useraccess:update"
                 ];
                 file_put_contents($composerPath, json_encode($composerJson, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
@@ -50,16 +50,16 @@ class InstallPackageCommand extends Command
         $this->info('🔧 Running UserAccess package installation...');
  
         // Run migrations
-        $migrationPath = 'vendor/techaxion/user-roleright-laravel/src/Database/Migrations';
+        $migrationPath = 'vendor/destroking/user-roleright/src/Database/Migrations';
         $this->call('migrate', ['--path' => $migrationPath, '--force' => true]);
         $this->info('✅ Database Migration Done.');
 
         // Run seeders
-        $this->call('db:seed', ['--class' => 'Techaxion\\UserAccess\\Database\\Seeders\\DatabaseSeeder', '--force' => true]);
+        $this->call('db:seed', ['--class' => 'RoleRight\\UserAccess\\Database\\Seeders\\DatabaseSeeder', '--force' => true]);
         $this->info('✅ Data Seeding Done.');
 
         // Publish configs
-        $this->call('vendor:publish', ['--provider' => "Techaxion\\UserAccess\\UserAccessServiceProvider"]);
+        $this->call('vendor:publish', ['--provider' => "RoleRight\\UserAccess\\UserAccessServiceProvider"]);
 
         // Publish assets
         $this->call('vendor:publish', ['--tag' => 'useraccess-assets']);

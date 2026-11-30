@@ -1,10 +1,10 @@
 <?php
 
-namespace Techaxion\UserAccess\Services;
+namespace RoleRight\UserAccess\Services;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\ValidationException;
-use Techaxion\UserAccess\Models\ModuleAction;
+use RoleRight\UserAccess\Models\ModuleAction;
 
 class MenuSequence
 {

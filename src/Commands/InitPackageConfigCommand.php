@@ -1,15 +1,15 @@
 <?php
 
-namespace Techaxion\UserAccess\Commands;
+namespace RoleRight\UserAccess\Commands;
 
 use File;
 use Illuminate\Console\Command;
-use Techaxion\UserAccess\Models\ModuleAction;
-use Techaxion\UserAccess\Models\RBACConfiguration;
-use Techaxion\UserAccess\Models\Roles;
-use Techaxion\UserAccess\Models\RolesAction;
-use Techaxion\UserAccess\Models\UserRoleMapping;
-use Techaxion\UserAccess\Services\SetupDefaults;
+use RoleRight\UserAccess\Models\ModuleAction;
+use RoleRight\UserAccess\Models\RBACConfiguration;
+use RoleRight\UserAccess\Models\Roles;
+use RoleRight\UserAccess\Models\RolesAction;
+use RoleRight\UserAccess\Models\UserRoleMapping;
+use RoleRight\UserAccess\Services\SetupDefaults;
 
 class InitPackageConfigCommand extends Command
 {

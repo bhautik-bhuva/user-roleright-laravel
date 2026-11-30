@@ -257,14 +257,14 @@
                 <ul class="list-group list-group-flush">
                     <li class="list-group-item px-0">
                         <strong>To install package :</strong><br>
-                        <code class="p-0">- composer require techaxion/user-roleright-laravel</code><br>
+                        <code class="p-0">- composer require destroking/user-roleright</code><br>
                         <code class="p-0">- php artisan useraccess:init-config</code>
                     </li>
                     <li class="list-group-item px-0">
                         <strong>To update package :</strong><br>
                         <div class="row align-items-center mt-1 w-100">
                             <div class="col">
-                                <code class="p-0">- composer update techaxion/user-roleright-laravel</code><br>
+                                <code class="p-0">- composer update destroking/user-roleright</code><br>
                                 <code class="p-0">- php artisan useraccess:update</code>
                             </div>
                             <div class="col-auto text-center px-3">
@@ -280,7 +280,7 @@
                         <div class="row align-items-center mt-1 w-100">
                             <div class="col">
                                 <code class="p-0">- php artisan useraccess:remove</code><br>
-                                <code class="p-0">- composer remove techaxion/user-roleright-laravel</code>
+                                <code class="p-0">- composer remove destroking/user-roleright</code>
                             </div>
                             <div class="col-auto text-center px-3">
                                 <strong>OR</strong>
@@ -300,10 +300,10 @@
         <label for="html_content" class="form-label">HTML Content</label>
         <textarea class="language-php form-control" name="html_content" rows="30" id="html_content">
             @php 
-                echo '@if (is_dir(base_path("vendor/techaxion")))' . PHP_EOL;
-                    echo '@if (class_exists(\Techaxion\UserAccess\Controllers\SettingController::class))'. PHP_EOL;
+                echo '@if (is_dir(base_path("vendor/destroking")))' . PHP_EOL;
+                    echo '@if (class_exists(\RoleRight\UserAccess\Controllers\SettingController::class))'. PHP_EOL;
                         echo '@ php
-                        $menujson = new Techaxion\UserAccess\Controllers\SettingController();
+                        $menujson = new RoleRight\UserAccess\Controllers\SettingController();
                         $menu_list = json_decode($menujson->useraccessmenujson(), true);
                         @ endphp';
                         echo PHP_EOL;

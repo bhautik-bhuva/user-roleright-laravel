@@ -1,10 +1,10 @@
 <?php
 
-namespace Techaxion\UserAccess;
+namespace RoleRight\UserAccess;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Crypt;
-use Techaxion\UserAccess\Controllers;
+use RoleRight\UserAccess\Controllers;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Session;
@@ -12,11 +12,11 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Route;
 
 use Illuminate\Support\ServiceProvider;
-use Techaxion\UserAccess\Models\RBACConfiguration;
-use Techaxion\UserAccess\Commands\RemovePackageCommand;
-use Techaxion\UserAccess\Commands\UpdatePackageCommand;
-use Techaxion\UserAccess\Commands\InstallPackageCommand;
-use Techaxion\UserAccess\Commands\InitPackageConfigCommand;
+use RoleRight\UserAccess\Models\RBACConfiguration;
+use RoleRight\UserAccess\Commands\RemovePackageCommand;
+use RoleRight\UserAccess\Commands\UpdatePackageCommand;
+use RoleRight\UserAccess\Commands\InstallPackageCommand;
+use RoleRight\UserAccess\Commands\InitPackageConfigCommand;
 
 class UserAccessServiceProvider extends ServiceProvider
 {
@@ -111,7 +111,7 @@ class UserAccessServiceProvider extends ServiceProvider
             InstallPackageCommand::class,
             RemovePackageCommand::class,
             UpdatePackageCommand::class,
-            \Techaxion\UserAccess\Commands\InstallSsoCommand::class
+            \RoleRight\UserAccess\Commands\InstallSsoCommand::class
         ]);
     }
 }

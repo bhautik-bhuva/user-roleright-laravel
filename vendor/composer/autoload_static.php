@@ -7,14 +7,14 @@ namespace Composer\Autoload;
 class ComposerStaticInit4d4277c9060c4215745120f6a1d0d3fc
 {
     public static $prefixLengthsPsr4 = array (
-        'T' => 
+        'R' =>
         array (
-            'Techaxion\\UserAccess\\' => 21,
+            'RoleRight\\UserAccess\\' => 21,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'Techaxion\\UserAccess\\' => 
+        'RoleRight\\UserAccess\\' =>
         array (
             0 => __DIR__ . '/../..' . '/src',
         ),

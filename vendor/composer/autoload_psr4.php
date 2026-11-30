@@ -6,5 +6,5 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
-    'Techaxion\\UserAccess\\' => array($baseDir . '/src'),
+    'RoleRight\\UserAccess\\' => array($baseDir . '/src'),
 );

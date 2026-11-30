@@ -1,10 +1,10 @@
 <?php
 
-namespace Techaxion\UserAccess\Models;
+namespace RoleRight\UserAccess\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Techaxion\UserAccess\Models\RightAction;
+use RoleRight\UserAccess\Models\RightAction;
 class UserRoleMapping extends Model
 {
     use HasFactory;

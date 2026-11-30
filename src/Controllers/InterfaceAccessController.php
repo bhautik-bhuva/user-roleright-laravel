@@ -1,13 +1,13 @@
 <?php
-namespace Techaxion\UserAccess\Controllers;
+namespace RoleRight\UserAccess\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use Techaxion\UserAccess\Models\Roles;
+use RoleRight\UserAccess\Models\Roles;
 use Illuminate\Support\Facades\Validator;
-use Techaxion\UserAccess\Models\ModuleAction;
-use Techaxion\UserAccess\Models\RBACConfiguration;
-use Techaxion\UserAccess\Models\InterfaceAccess;
+use RoleRight\UserAccess\Models\ModuleAction;
+use RoleRight\UserAccess\Models\RBACConfiguration;
+use RoleRight\UserAccess\Models\InterfaceAccess;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 
 class InterfaceAccessController extends Controller

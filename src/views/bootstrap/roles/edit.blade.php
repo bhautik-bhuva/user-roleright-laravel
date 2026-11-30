@@ -2,7 +2,7 @@
 @section('title', 'Edit Role')
 @push('styles')
     <style>
-        {!! file_get_contents(base_path() . '/vendor/techaxion/user-roleright-laravel/src/assets/hierarchical/hierarchical-bootstrap.css') !!}
+        {!! file_get_contents(base_path() . '/vendor/destroking/user-roleright/src/assets/hierarchical/hierarchical-bootstrap.css') !!}
     </style>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
@@ -103,7 +103,7 @@
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
-    {!! file_get_contents(dirname(__DIR__,3).'/vendor/techaxion/user-roleright-laravel/src/assets/hierarchical/hierarchical-checkboxes.js') !!}
+    {!! file_get_contents(dirname(__DIR__,3).'/vendor/destroking/user-roleright/src/assets/hierarchical/hierarchical-checkboxes.js') !!}
 </script>
 <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>

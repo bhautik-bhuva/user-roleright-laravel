@@ -1,6 +1,6 @@
 <?php
 
-namespace Techaxion\UserAccess\Services;
+namespace RoleRight\UserAccess\Services;
 
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Support\Facades\Auth;

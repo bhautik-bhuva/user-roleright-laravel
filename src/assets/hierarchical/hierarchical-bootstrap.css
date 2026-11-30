@@ -55,14 +55,14 @@ label.hierarchy-root-label:hover,
   display:block;
   content:" ";
   float:left;
-   background: url("../../vendor/techaxion/user-roleright-laravel/src/assets/hierarchical/images/expand.png") no-repeat scroll 0 4px transparent;
+   background: url("../../vendor/destroking/user-roleright/src/assets/hierarchical/images/expand.png") no-repeat scroll 0 4px transparent;
   width:16px;
   height:16px;
   margin-top: 1px;
 } */
 /* .hierarchy-checkboxes.child-expanded .expand-collapse-button,
 .hierarchy-root-child .hierarchy-node.child-expanded >.expand-collapse-button{
-  background: url("../../vendor/techaxion/user-roleright-laravel/src/assets/hierarchical/images/collapse.png") no-repeat scroll 0 4px transparent;
+  background: url("../../vendor/destroking/user-roleright/src/assets/hierarchical/images/collapse.png") no-repeat scroll 0 4px transparent;
 } */
 .hierarchy-root-child .hierarchy-node.leaf .expand-collapse-button{
   background:none;

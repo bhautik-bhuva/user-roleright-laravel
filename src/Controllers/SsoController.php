@@ -1,6 +1,6 @@
 <?php
 
-namespace Techaxion\UserAccess\Controllers;
+namespace RoleRight\UserAccess\Controllers;
 
 use Illuminate\Auth\EloquentUserProvider;
 use Illuminate\Auth\SessionGuard;
@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use RuntimeException;
-use Techaxion\UserAccess\Services\SsoSettings;
-use Techaxion\UserAccess\Services\SsoToken;
+use RoleRight\UserAccess\Services\SsoSettings;
+use RoleRight\UserAccess\Services\SsoToken;
 use Throwable;
 
 class SsoController extends Controller

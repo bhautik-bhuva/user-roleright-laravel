@@ -1,6 +1,6 @@
 <?php
 
-namespace Techaxion\UserAccess\Services;
+namespace RoleRight\UserAccess\Services;
 
 use Composer\InstalledVersions;
 use Illuminate\Support\Facades\Cache;
@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Http;
 
 class PackageUpdate
 {
-    private const PACKAGE = 'techaxion/user-roleright-laravel';
+    private const PACKAGE = 'destroking/user-roleright';
     private const PACKAGIST_PACKAGE = 'https://packagist.org/packages/'.self::PACKAGE;
     private const PACKAGIST_METADATA = 'https://repo.packagist.org/p2/'.self::PACKAGE.'.json';
 
@@ -24,7 +24,7 @@ class PackageUpdate
         }
 
         try {
-            $latest = Cache::remember('useraccess:packagist-latest-version', 900, fn () => $this->latestVersion());
+            $latest = Cache::remember('useraccess:packagist-latest-version:'.self::PACKAGE, 900, fn () => $this->latestVersion());
         } catch (\Exception) {
             return null;
         }
@@ -44,7 +44,7 @@ class PackageUpdate
     {
         try {
             $response = Http::acceptJson()
-                ->withUserAgent('Techaxion UserAccess (mailto:bhargav.bhuva@techaxion.com)')
+                ->withUserAgent('UserAccess (mailto:destroking95@gmail.com)')
                 ->connectTimeout(1)->timeout(2)->withoutRedirecting()
                 ->get(self::PACKAGIST_METADATA);
         } catch (\Illuminate\Http\Client\ConnectionException) {

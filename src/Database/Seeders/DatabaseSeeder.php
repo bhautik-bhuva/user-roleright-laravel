@@ -1,13 +1,13 @@
 <?php
 
-namespace Techaxion\UserAccess\Database\Seeders;
+namespace RoleRight\UserAccess\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Techaxion\UserAccess\Database\Seeders\UserDataSeeder;
-use Techaxion\UserAccess\Database\Seeders\ModuleActionDataSeeder;
-use Techaxion\UserAccess\Database\Seeders\InterfaceAccessDataSeeder;
-use Techaxion\UserAccess\Database\Seeders\RBACConfigurationDataSeeder;
+use RoleRight\UserAccess\Database\Seeders\UserDataSeeder;
+use RoleRight\UserAccess\Database\Seeders\ModuleActionDataSeeder;
+use RoleRight\UserAccess\Database\Seeders\InterfaceAccessDataSeeder;
+use RoleRight\UserAccess\Database\Seeders\RBACConfigurationDataSeeder;
 
 class DatabaseSeeder extends Seeder
 {
