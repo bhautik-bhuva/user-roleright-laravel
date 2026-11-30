@@ -2,7 +2,7 @@
 
 User Role and Right Management With Route for Laravel applications.
 
-Employee Dashboard SSO is implemented by the package. See [SSO setup and contract](SSO.md)
+The package provides single sign-on (SSO) for Laravel applications. See [SSO setup and contract](SSO.md)
 for database-stored settings, dedicated key generation, testing and deployment.
 
 ## Features
@@ -12,13 +12,13 @@ for database-stored settings, dedicated key generation, testing and deployment.
 - Dynamic route registration & middleware protection
 - Automated database migrations and seeders (`DatabaseSeeder`, `ModuleActionDataSeeder`, `InterfaceAccessDataSeeder`, `UserDataSeeder`)
 - Simple command-driven installation, update, and removal
-- Employee Dashboard SSO with encrypted database-stored configuration, dedicated keys, timestamp validation, and replay protection
+- Single sign-on with encrypted database-stored configuration, dedicated keys, timestamp validation, and replay protection
 
 ---
 
 ## Installation
 
-1. Add the package repository to the `composer.json` file in your root project:
+1. Add the package repository to the `composer.json` file in your root project in case of private repo:
 
 ```json
 "repositories": [
@@ -50,7 +50,7 @@ php artisan useraccess:init-config
 What `useraccess:init-config` does:
 
 - Runs `php artisan useraccess:install` to migrate tables and run all package seeders (`DatabaseSeeder`).
-- Normally asks six questions with SSO selected: configure SSO, Dashboard API URL, platform website, Super Admin email, layout file, and CSS framework.
+- Normally asks six questions with SSO selected: configure SSO, SSO provider API URL, platform website, Super Admin email, layout file, and CSS framework.
 - Detects the user table from the default authentication provider and uses `content` as the initial yield section. Existing saved table/yield settings are retained.
 - Selects the full layout file in one question, instead of asking separately for its folder and filename. Leave the Super Admin email blank to retain existing assignments.
 - Stores layout, yield containers, and package options in `rbac_configuration` under `useraccess_config`.
@@ -142,30 +142,35 @@ composer run remove-useraccess
 - Deletes published vendor assets from `public/assets/vendor/useraccess`.
 - Cleans up package scripts (`remove-useraccess` and `update-useraccess`) from `composer.json`.
 
-### 4. Configure Employee Dashboard SSO
+### 4. Configure single sign-on
 
 ```bash
 php artisan useraccess:sso-install
 php artisan route:clear
 ```
 
-Normal SSO setup asks only for the Dashboard HTTPS API base URL and exact platform
-`sso_login.website`. On first setup it detects the Eloquent session guard and
+Normal SSO setup asks only for the SSO provider’s HTTPS API base URL and the exact website value
+registered with the provider. On first setup it detects the Eloquent session guard and
 unambiguous `admin.login`/`login` and `admin.dashboard`/`dashboard` routes, derives
-the dashboard path, defaults the employee column to `emp_id`, and selects the
+the signed-in landing path, and selects the
 configured persistent cache (or a configured file store for a single host).
-If detection is missing or ambiguous, it asks for just that setting.
-It stores all SSO settings in `rbac_configuration` with
+If detection is missing or ambiguous, it asks for just that setting. Use
+`--advanced` to select the local user column that matches the provider’s
+account identifier. For example, if the provider sends `acct-0042`, configure
+`external_id` and store `acct-0042` in that column on the matching user.
+See the [worked setup example](SSO.md#worked-example) for the provider URL,
+website, and landing route values.
+
+Setup stores SSO settings in `rbac_configuration` with
 `config_key=useraccess_sso_config`. The dedicated shared key is encrypted in
 `config_value` using this application's `APP_KEY`. No receiving-project SSO
 controller, route, service, config file, or SSO environment variables are needed.
 
 A dedicated key is generated automatically on first normal setup and displayed
 once after saving. Reruns retain the existing key and custom settings.
-Manually copy it to Employee Dashboard's corresponding
-`SSO_<FIRST_HOSTNAME_LABEL>_SHARED_KEY` environment setting, then reload its
-configuration. Setup does not modify Employee Dashboard. Do not reuse its
-existing `SHARED_KEY` or either application's `APP_KEY` as the SSO key.
+Configure the same dedicated key in the SSO provider using its per-application
+key settings, then reload its configuration. Reserve each application’s
+`APP_KEY` for its own Laravel encryption.
 
 Setup leaves SSO disabled. After both applications are configured, enable the
 saved settings:
@@ -189,7 +194,7 @@ php artisan useraccess:sso-install --advanced
 The advanced hidden key prompt retains the saved key when left blank; on first
 setup a blank prompt generates a key. Normal reruns preserve saved active-account
 filters. Reconfiguration disables SSO. To explicitly rotate an existing key use
-`php artisan useraccess:sso-install --generate-key`, then update Dashboard again.
+`php artisan useraccess:sso-install --generate-key`, then update the SSO provider.
 Enable, disable, and key-generation flags must be used separately. Unreadable
 saved settings are not overwritten or silently assigned a replacement key.
 
@@ -198,19 +203,12 @@ saved settings are not overwritten or silently assigned a replacement key.
 The package registers public `GET /sso/callback?token=...` before normal login
 checks and preserves it during menu filtering. It decrypts the dedicated-key
 AES-256-GCM `v1.` handoff, rejects future timestamps and handoffs aged 60 seconds
-or more, and calls the configured Dashboard endpoint with exactly:
-
-```http
-POST /api/v1/sso/auth-check
-Content-Type: application/json
-X-SSO-Website: {exact configured website}
-
-{"empid":"EMPLOYEE_ID","remembertoken":"EXISTING_UUID_SHORT_VALUE"}
-```
+or more, and verifies the account and website with the provider’s
+`POST /api/v1/sso/auth-check` endpoint.
 
 UUID_SHORT stays a decimal string. Successful verification maps exactly one
-existing local employee account, retains its existing plugin permissions,
-regenerates the normal session ID, and redirects to a clean dashboard URL.
+existing local account, retains its existing plugin permissions,
+regenerates the normal session ID, and redirects to a clean landing URL.
 SSO never updates or clears the existing remember tokens. Invalid handoffs
 create no authenticated session; password login continues to work.
 
@@ -227,14 +225,14 @@ php artisan route:list --path=sso
 ```
 
 The setup tests use an isolated Laravel app, database query fixtures, and mocked
-SSO settings persistence; they do not run live migrations or contact Dashboard.
+SSO settings persistence; they do not run live migrations or contact the SSO provider.
 They check prompt counts, automatic defaults/key generation, saved-setting
 retention, explicit key rotation, advanced overrides, and safe failure behavior.
-Verify a real Dashboard launch,
-local permission restrictions, inactive/unmapped employees, replay/expiry, and
+Verify a real launch from the SSO provider,
+local permission restrictions, inactive or unmapped accounts, replay and expiry, and
 password login on the deployed hosts before relying solely on the plugin.
 See [SSO.md](SSO.md) for all stored fields, encryption format, logging controls,
-Sub-Broker CRM settings, and package release instructions.
+account mapping, and package release instructions.
 
 ---
 
